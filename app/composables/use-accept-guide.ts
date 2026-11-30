@@ -4,7 +4,8 @@
  * why they opened. It never accepts by itself; the user taps Accept once
  * the issue is ready.
  */
-import { type MaybeRefOrGetter, readonly, ref, toValue, watch } from "vue";
+import type { MaybeRefOrGetter } from "vue";
+import { readonly, ref, toValue, watch } from "vue";
 import type { AcceptBlocker } from "~/lib/triage/actions";
 
 export interface AcceptGuideOptions {

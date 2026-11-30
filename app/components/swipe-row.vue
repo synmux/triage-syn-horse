@@ -1,10 +1,9 @@
 <script lang="ts" setup>
   import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+  import type { Intent, SwipeDirection } from "~/lib/gestures";
   import {
-    type Intent,
     lockIntent,
     resolveSwipe,
-    type SwipeDirection,
     startsInEdgeZone,
     swipeTuning,
   } from "~/lib/gestures";

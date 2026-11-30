@@ -6,65 +6,18 @@
  * the user. Messages never contain the API key.
  */
 
-/** Base class so callers can tell Linear failures from programming errors. */
-export class LinearError extends Error {
-  override name = "LinearError";
-}
+import { LinearAuthError } from "./linear-auth-error";
+import { LinearGraphQLError } from "./linear-graphql-error";
+import { LinearHttpError } from "./linear-http-error";
+import { LinearNetworkError } from "./linear-network-error";
+import { LinearRateLimitError } from "./linear-rate-limit-error";
 
-/** The request never produced a response: offline, DNS, CORS, timeout. */
-export class LinearNetworkError extends LinearError {
-  override name = "LinearNetworkError";
-}
-
-/** The API key is missing, revoked or wrong. */
-export class LinearAuthError extends LinearError {
-  override name = "LinearAuthError";
-}
-
-/** Linear is throttling us; `retryAt` is when it said to try again, if it did. */
-export class LinearRateLimitError extends LinearError {
-  override name = "LinearRateLimitError";
-  readonly retryAt: Date | null;
-
-  constructor(
-    message: string,
-    details: { retryAt: Date | null },
-    options?: ErrorOptions
-  ) {
-    super(message, options);
-    this.retryAt = details.retryAt;
-  }
-}
-
-/** Linear answered with GraphQL errors (bad input, missing entity, conflicts). */
-export class LinearGraphQLError extends LinearError {
-  override name = "LinearGraphQLError";
-  /** Linear's `extensions.code`, for example `INPUT_ERROR`. */
-  readonly code: string | null;
-  /** Linear's `extensions.userPresentableMessage`, safe to show as-is. */
-  readonly userMessage: string | null;
-
-  constructor(
-    message: string,
-    details: { code: string | null; userMessage: string | null },
-    options?: ErrorOptions
-  ) {
-    super(message, options);
-    this.code = details.code;
-    this.userMessage = details.userMessage;
-  }
-}
-
-/** Linear answered with an HTTP error and no usable GraphQL body. */
-export class LinearHttpError extends LinearError {
-  override name = "LinearHttpError";
-  readonly status: number;
-
-  constructor(status: number, options?: ErrorOptions) {
-    super(`Linear returned HTTP ${status}`, options);
-    this.status = status;
-  }
-}
+export { LinearAuthError } from "./linear-auth-error";
+export { LinearError } from "./linear-error";
+export { LinearGraphQLError } from "./linear-graphql-error";
+export { LinearHttpError } from "./linear-http-error";
+export { LinearNetworkError } from "./linear-network-error";
+export { LinearRateLimitError } from "./linear-rate-limit-error";
 
 const clockTime = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",

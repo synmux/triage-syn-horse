@@ -8,14 +8,13 @@ import { ref, watch } from "vue";
 import { describeError } from "~/lib/linear/errors";
 import { createStorage } from "~/lib/storage";
 import type { ActionKind, ActionPlan } from "~/lib/triage/actions";
+import type { UndoPlan } from "~/lib/triage/executor";
 import {
   executeUndo,
   UndoConflictError,
-  type UndoPlan,
   verifyUndoPreconditions,
 } from "~/lib/triage/executor";
 import { useDetailStore } from "./detail";
-import { useQueueStore } from "./queue";
 import { useSessionStore } from "./session";
 import { useToastStore } from "./toasts";
 import { issueWriteQueue } from "./write-queue";
@@ -148,11 +147,6 @@ export const useHistoryStore = defineStore("history", () => {
       useDetailStore().invalidate(entry.issueId);
       update(entryId, { status: "undone" });
       toasts.push({ message: `Undone: ${entry.summary}`, tone: "info" });
-      useQueueStore()
-        .refresh()
-        .catch((failure: unknown) => {
-          toasts.push({ message: describeError(failure), tone: "error" });
-        });
       return true;
     } catch (failure) {
       const message = describeError(failure);

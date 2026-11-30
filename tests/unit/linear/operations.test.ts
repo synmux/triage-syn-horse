@@ -1,16 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import {
-  buildSchema,
-  type DefinitionNode,
-  Kind,
-  type OperationDefinitionNode,
-  OperationTypeNode,
-  parse,
-  validate,
-} from "graphql";
+import type { DefinitionNode, OperationDefinitionNode } from "graphql";
+import { buildSchema, Kind, OperationTypeNode, parse, validate } from "graphql";
 import { describe, expect, it } from "vitest";
-// biome-ignore lint/performance/noNamespaceImport: the test enumerates every generated document.
 import * as generated from "~/lib/linear/generated/graphql";
 
 // happy-dom rewrites import.meta.url, so resolve from the project root.

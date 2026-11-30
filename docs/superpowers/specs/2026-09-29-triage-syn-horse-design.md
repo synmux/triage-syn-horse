@@ -21,18 +21,18 @@
 
 ### Verified API facts (probed read-only on 2026-09-29)
 
-| Fact | Evidence |
-| --- | --- |
-| `api.linear.app/graphql` allows CORS from any origin, including `authorization`, `content-type`, `public-file-urls-expire-in` headers | OPTIONS preflight → 204 with matching `access-control-*` headers |
-| Personal key auth uses the raw key in `Authorization` (no `Bearer`) | `viewer` query succeeded |
-| Rate limits: 2,500 requests/hour, 3,000,000 complexity points. CORS does **not** expose the `x-ratelimit-*` headers to browsers (only `Retry-After`), so the app cannot show remaining quota | `x-ratelimit-*` response headers; `access-control-expose-headers` |
-| Error shapes: bad key → HTTP 401 `AUTHENTICATION_ERROR`; missing entity → HTTP 200 with `data: null` and `INPUT_ERROR` + `userPresentableMessage`; `Bearer ` prefix → HTTP 400 `INPUT_ERROR` | Probed with invalid inputs |
-| `uploads.linear.app` files need auth; header `public-file-urls-expire-in: <seconds>` makes the API return `?signature=` URLs fetchable without auth | plain URL → 401, signed URL → 200 |
-| Marking as duplicate = `issueRelationCreate(type: duplicate)`; Linear then moves the issue into the reserved, system-managed **Duplicate** state | Linear docs "Issue relations", "Issue status"; `Team.markedAsDuplicateWorkflowState` deprecated "Duplicates are now system-managed" |
-| Snooze = `issueUpdate(input: { snoozedUntilAt })`; snoozed issues stay in the triage state | Schema docstring: "The time until which the issue will be snoozed in Triage view" |
-| Decline = move to a `canceled`-type state; accept = move to the team default state | Linear docs "Triage" |
-| T-shirt sizes map to Fibonacci values XS=1, S=2, M=3, L=5, XL=8 (extended XXL=13, XXXL=21) | Linear docs "Estimates"; workspace values in use are exactly {1,2,3,5,8} |
-| `searchIssues` is rate-limited to 30 requests/minute | Schema docstring |
+| Fact                                                                                                                                                                                         | Evidence                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `api.linear.app/graphql` allows CORS from any origin, including `authorization`, `content-type`, `public-file-urls-expire-in` headers                                                        | OPTIONS preflight → 204 with matching `access-control-*` headers                                                                    |
+| Personal key auth uses the raw key in `Authorization` (no `Bearer`)                                                                                                                          | `viewer` query succeeded                                                                                                            |
+| Rate limits: 2,500 requests/hour, 3,000,000 complexity points. CORS does **not** expose the `x-ratelimit-*` headers to browsers (only `Retry-After`), so the app cannot show remaining quota | `x-ratelimit-*` response headers; `access-control-expose-headers`                                                                   |
+| Error shapes: bad key → HTTP 401 `AUTHENTICATION_ERROR`; missing entity → HTTP 200 with `data: null` and `INPUT_ERROR` + `userPresentableMessage`; `Bearer ` prefix → HTTP 400 `INPUT_ERROR` | Probed with invalid inputs                                                                                                          |
+| `uploads.linear.app` files need auth; header `public-file-urls-expire-in: <seconds>` makes the API return `?signature=` URLs fetchable without auth                                          | plain URL → 401, signed URL → 200                                                                                                   |
+| Marking as duplicate = `issueRelationCreate(type: duplicate)`; Linear then moves the issue into the reserved, system-managed **Duplicate** state                                             | Linear docs "Issue relations", "Issue status"; `Team.markedAsDuplicateWorkflowState` deprecated "Duplicates are now system-managed" |
+| Snooze = `issueUpdate(input: { snoozedUntilAt })`; snoozed issues stay in the triage state                                                                                                   | Schema docstring: "The time until which the issue will be snoozed in Triage view"                                                   |
+| Decline = move to a `canceled`-type state; accept = move to the team default state                                                                                                           | Linear docs "Triage"                                                                                                                |
+| T-shirt sizes map to Fibonacci values XS=1, S=2, M=3, L=5, XL=8 (extended XXL=13, XXXL=21)                                                                                                   | Linear docs "Estimates"; workspace values in use are exactly {1,2,3,5,8}                                                            |
+| `searchIssues` is rate-limited to 30 requests/minute                                                                                                                                         | Schema docstring                                                                                                                    |
 
 ### Assumptions (to be corrected by syn if wrong)
 
@@ -55,13 +55,13 @@
 
 ## 2. Approaches considered
 
-| | A. Static SPA, key on device (**chosen**) | B. Worker proxy holding key + passkey auth | C. Linear OAuth (PKCE) SPA |
-| --- | --- | --- | --- |
-| Server secrets | None | Linear key in Worker secret | None |
-| Blast radius of a server bug | None (static files) | Anyone who defeats auth controls the workspace | None |
-| Setup for syn | Paste key once in the installed app | Register passkey; bootstrap token | Register OAuth app in Linear UI first |
-| Can be deployed safely while syn is away | Yes | Risky (auth must be perfect first time) | No (needs app registration) |
-| Main risk | XSS → key theft | Auth bypass; key theft from Worker | — |
+|                                          | A. Static SPA, key on device (**chosen**) | B. Worker proxy holding key + passkey auth     | C. Linear OAuth (PKCE) SPA            |
+| ---------------------------------------- | ----------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| Server secrets                           | None                                      | Linear key in Worker secret                    | None                                  |
+| Blast radius of a server bug             | None (static files)                       | Anyone who defeats auth controls the workspace | None                                  |
+| Setup for syn                            | Paste key once in the installed app       | Register passkey; bootstrap token              | Register OAuth app in Linear UI first |
+| Can be deployed safely while syn is away | Yes                                       | Risky (auth must be perfect first time)        | No (needs app registration)           |
+| Main risk                                | XSS → key theft                           | Auth bypass; key theft from Worker             | —                                     |
 
 **Decision: A.** Linear allows CORS, so no proxy is needed; the deployed artefact contains nothing sensitive; the residual risk (XSS stealing the key from `localStorage`) is mitigated by a strict hash-based CSP, no raw HTML in rendered markdown, DOMPurify, and zero third-party scripts. OAuth (C) is recorded as a future upgrade.
 
@@ -143,18 +143,18 @@ Mutations: `UpdateIssue`, `CreateComment`, `DeleteComment`, `CreateIssueRelation
 
 - **queue.ts** — `isSnoozed(issue, now)`, `visibleQueue(issues, { teamId, order, includeSnoozed, now })`, `countsByTeam`, `neighbours(queue, id)` for next/previous.
 - **states.ts** — `triageState(team)`, `acceptState(team)` (team default, falling back to first backlog then unstarted), `declineState(team)` (lowest-position `canceled` state), `acceptTargets(team)` (backlog, unstarted, started states in position order).
-- **snooze.ts** — `snoozePresets(now)`: *In 3 hours*, *Tomorrow 09:00*, *Next Monday 09:00*, *In a month 09:00*; plus `parseCustomSnooze(datetimeLocal)` rejecting past times. Local device time zone.
+- **snooze.ts** — `snoozePresets(now)`: _In 3 hours_, _Tomorrow 09:00_, _Next Monday 09:00_, _In a month 09:00_; plus `parseCustomSnooze(datetimeLocal)` rejecting past times. Local device time zone.
 - **estimates.ts** — scales per `issueEstimationType` with `issueEstimationExtended` and `issueEstimationAllowZero`; T-shirt labels; `estimateLabel(team, value)`.
 - **priorities.ts** — the five Linear priorities with labels (None, Urgent, High, Medium, Low) and sort weights.
 - **labels.ts** — `assignableLabels(team, labels)` (workspace + team labels, groups as headers only), `toggleLabel(selected, label, labels)` enforcing one child per group, `labelDelta(before, after)` → `{ addedLabelIds, removedLabelIds }` (deltas avoid clobbering concurrent edits).
 - **team-move.ts** — `planTeamMove(issue, targetTeam, workspace)` → `{ input, warnings }`: sets `teamId`, keeps the issue in triage (`stateId` = target triage state, falling back to its default state), maps team labels by name (and parent group name) to the target team, drops unmappable labels with a warning, clears project if it does not include the target team.
-- **actions.ts** — planners returning *data*, never closures:
+- **actions.ts** — planners returning _data_, never closures:
   - `planAccept(issue, team, { stateId?, comment? })` refuses with `AcceptBlockedError` unless the issue has a priority and, in a team that uses estimates, an estimate (`acceptBlockers`). The target state is always a backlog, unstarted, or started state, never Triage: the default comes from `acceptState`, and a chosen state must be one of `acceptTargets`. This is the owner's triage rule, added on 2026-09-29. It is stricter than Linear's `requirePriorityToLeaveTriage`, which every team leaves off. The planner enforces it, so the strip, the accept sheet, swipes, and the keyboard all obey it.
   - `planDecline(issue, team, { comment? })`
   - `planDuplicate(issue, canonical)`
   - `planSnooze(issue, until, viewerId)` / `planUnsnooze(issue)`
   - Each plan is `{ kind, issueId, label, steps: Step[], optimistic: Partial<TriageIssue> | 'remove' }` where `Step` is `updateIssue | createComment | createRelation | deleteComment | deleteRelation`.
-- **executor.ts** — `executePlan(client, plan)` runs steps sequentially, records created IDs, and returns a serialisable **undo plan** (inverse steps in reverse order). If step *n* fails, it applies the inverse of steps *1…n-1* and rethrows with context. For duplicates it checks the returned issue state type and reports a warning if Linear did not move it to `duplicate`.
+- **executor.ts** — `executePlan(client, plan)` runs steps sequentially, records created IDs, and returns a serialisable **undo plan** (inverse steps in reverse order). If step _n_ fails, it applies the inverse of steps _1…n-1_ and rethrows with context. For duplicates it checks the returned issue state type and reports a warning if Linear did not move it to `duplicate`.
 
 ## 6. State (Pinia stores)
 
@@ -174,9 +174,9 @@ Visual language: native-feeling iOS utility. System font stack (SF Pro, SF Mono 
 
 ### Screens
 
-1. **Connect** (`/connect`) — what the app does, where to create a key (Linear → Settings → Security & access → Personal API keys, *Read* + *Write*, no *Admin*), key field with a **Paste** button, verification showing who you are, a note that the installed home-screen app has its own storage so the key must be pasted inside it.
+1. **Connect** (`/connect`) — what the app does, where to create a key (Linear → Settings → Security & access → Personal API keys, _Read_ + _Write_, no _Admin_), key field with a **Paste** button, verification showing who you are, a note that the installed home-screen app has its own storage so the key must be pasted inside it.
 2. **Queue** (`/`) — large-title nav "Triage" with count; team filter chips with counts; rows (identifier, team colour, two-line title, source/creator, age, priority, estimate, due date, labels); swipe right = accept (an unready issue opens with the accept guide instead), swipe left = decline (or snooze, per preference); pull to refresh; "Snoozed (n)" toggle; header buttons for Recent and Settings; empty state "Triage is clear".
-3. **Issue** (`/issue/:id`) — nav bar with back, position "3 of 39", previous/next, overflow (Open in Linear, Copy link); team and identifier; title (tap to edit); horizontally scrolling property bar (Accept to *status*, Priority, Estimate, Due date, Labels, Project, Assignee, Team; Priority and Estimate are outlined while Accept needs them); created-by line; description; attachments; relations; comments with an "Add comment" button; sticky bottom action bar: **Decline · Duplicate · Snooze · Accept** (Accept primary; its chevron opens state choice + comment). After an action it auto-advances to the next issue (preference) or returns to the queue.
+3. **Issue** (`/issue/:id`) — nav bar with back, position "3 of 39", previous/next, overflow (Open in Linear, Copy link); team and identifier; title (tap to edit); horizontally scrolling property bar (Accept to _status_, Priority, Estimate, Due date, Labels, Project, Assignee, Team; Priority and Estimate are outlined while Accept needs them); created-by line; description; attachments; relations; comments with an "Add comment" button; sticky bottom action bar: **Decline · Duplicate · Snooze · Accept** (Accept primary; its chevron opens state choice + comment). After an action it auto-advances to the next issue (preference) or returns to the queue.
 4. **Recent** (`/recent`) — action history with Undo per entry.
 5. **Settings** (`/settings`) — account, preferences, disconnect.
 

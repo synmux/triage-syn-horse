@@ -117,6 +117,7 @@ export function createReadOnlyClient(client: LinearClient): LinearClient // thro
 ```
 
 Tests (each a separate `it`):
+
 - sends `Authorization: <key>` exactly (no `Bearer`), JSON body `{ query, variables }`, and `public-file-urls-expire-in: 3600` only when `signedFileUrls: true`;
 - returns `data` on success; 401 → `LinearAuthError`; 429 → `LinearRateLimitError` with `resetAt` from `x-ratelimit-requests-reset`; GraphQL `errors[0].extensions.code === 'AUTHENTICATION_ERROR'` → `LinearAuthError`; `RATELIMITED` → `LinearRateLimitError`; other codes → `LinearGraphQLError` with `userPresentableMessage`; partial `data` + `errors` → throws; `fetch` rejection → `LinearNetworkError`; error messages never contain the key;
 - `onRateLimit` receives parsed headers;
@@ -130,10 +131,19 @@ Commit `✨ feat(linear): add typed API client with explicit error mapping`.
 **Files:** `app/lib/storage.ts`, `app/lib/serial-queue.ts`, tests.
 
 ```ts
-export function createStorage<TValue>(key: string, options: { version: number; backend?: Storage;
-  validate: (value: unknown) => value is TValue }): { read(): TValue | null; write(value: TValue): void; clear(): void }
-export function clearAppStorage(backend?: Storage): void // removes every key with prefix 'triage-syn-horse:'
-export function createSerialQueue(): { run<T>(key: string, task: () => Promise<T>): Promise<T>; pending(key: string): boolean }
+export function createStorage<TValue>(
+  key: string,
+  options: {
+    version: number;
+    backend?: Storage;
+    validate: (value: unknown) => value is TValue;
+  }
+): { read(): TValue | null; write(value: TValue): void; clear(): void };
+export function clearAppStorage(backend?: Storage): void; // removes every key with prefix 'triage-syn-horse:'
+export function createSerialQueue(): {
+  run<T>(key: string, task: () => Promise<T>): Promise<T>;
+  pending(key: string): boolean;
+};
 ```
 
 Tests: round-trip; wrong version → `null` and entry removed; invalid JSON → `null`; validator rejection → `null`; backend throwing (private mode) → `read` returns `null`, `write` throws `StorageUnavailableError`; `clearAppStorage` removes only prefixed keys. Serial queue: tasks for the same key run strictly in order even when the first rejects; different keys run concurrently; `pending` reflects in-flight work.
@@ -145,6 +155,7 @@ Commit `✨ feat(core): add versioned storage and per-key serial queue`.
 **Files:** `app/lib/triage/{priorities,estimates,states,snooze,queue}.ts`, `app/lib/linear/types.ts`, tests.
 
 Key test cases:
+
 - `estimateOptions({ issueEstimationType: 'tShirt', issueEstimationExtended: false, issueEstimationAllowZero: false })` → `[1 XS, 2 S, 3 M, 5 L, 8 XL]`; extended adds `13 XXL, 21 XXXL`; allowZero prepends `0`; exponential `1,2,4,8,16(+32,64)`; fibonacci `1,2,3,5,8(+13,21)`; linear `1..5(+6,7)`; `notUsed` → `[]`; `estimateLabel(team, 5)` → `'L'`; unknown value → its number as a string.
 - `acceptState(team, states)` → team default when it is backlog/unstarted/started; else first backlog by position; else first unstarted; else throws `Error('Team AFF has no backlog or unstarted state to accept into')`.
 - `declineState` → lowest-position `canceled`; throws if none. `triageState` → `team.triageIssueState` or throws. `acceptTargets` → backlog, unstarted, started states in type-then-position order.
@@ -158,11 +169,24 @@ Commit `✨ feat(triage): add estimate scales, state resolution, snooze presets 
 **Files:** `app/lib/triage/{labels,team-move}.ts`, tests.
 
 ```ts
-export function assignableLabels(teamId: string, labels: Label[]): LabelSection[] // { group: Label | null; labels: Label[] }
-export function toggleLabel(selectedIds: string[], labelId: string, labels: Label[]): string[]
-export function labelDelta(before: string[], after: string[]): { addedLabelIds: string[]; removedLabelIds: string[] }
-export function planTeamMove(issue: TriageIssue, target: Team, workspace: WorkspaceSnapshot):
-  { input: IssueUpdateInput; warnings: string[] }
+export function assignableLabels(
+  teamId: string,
+  labels: Label[]
+): LabelSection[]; // { group: Label | null; labels: Label[] }
+export function toggleLabel(
+  selectedIds: string[],
+  labelId: string,
+  labels: Label[]
+): string[];
+export function labelDelta(
+  before: string[],
+  after: string[]
+): { addedLabelIds: string[]; removedLabelIds: string[] };
+export function planTeamMove(
+  issue: TriageIssue,
+  target: Team,
+  workspace: WorkspaceSnapshot
+): { input: IssueUpdateInput; warnings: string[] };
 ```
 
 Tests: groups become headers and are never assignable; selecting `Sunsama` while `Enrich` (same group) is selected replaces it; toggling off removes; delta ignores order; team move maps `bug@MYR → bug@SHS`, `Enrich@MYR (group Administrative) → Enrich@SHS`, drops `DevOps@SHS` when moving SHS → MYR with warning `Label "DevOps" does not exist in MYR and was removed`; keeps workspace labels; sets target triage state; clears project not shared with target (warning); uses `labelIds` (full set) because team moves replace team-scoped labels.
@@ -175,27 +199,72 @@ Commit `✨ feat(triage): add label group rules and team move planning`.
 
 ```ts
 export type Step =
-  | { kind: 'updateIssue'; issueId: string; input: IssueUpdateInput }
-  | { kind: 'createComment'; issueId: string; body: string }
-  | { kind: 'deleteComment'; commentId: string }
-  | { kind: 'createRelation'; issueId: string; relatedIssueId: string; type: 'duplicate' }
-  | { kind: 'deleteRelation'; relationId: string }
-export interface Expectation { issueId: string; stateId?: string; snoozedUntilAt?: string | null }
-export interface ActionPlan { kind: 'accept' | 'decline' | 'duplicate' | 'snooze' | 'unsnooze';
-  issueId: string; identifier: string; summary: string; steps: Step[]; removesFromQueue: boolean }
-export interface UndoPlan { steps: Step[]; expectation: Expectation }
-export interface ExecutionResult { undo: UndoPlan; warnings: string[] }
-export function planAccept(issue, team, states, options?: { stateId?: string; comment?: string }): ActionPlan
-export function planDecline(issue, team, states, options?: { comment?: string }): ActionPlan
-export function planDuplicate(issue, canonical: { id: string; identifier: string }): ActionPlan
-export function planSnooze(issue, until: Date, viewerId: string): ActionPlan
-export function planUnsnooze(issue): ActionPlan
-export async function executePlan(client: LinearClient, plan: ActionPlan, before: TriageIssue): Promise<ExecutionResult>
-export async function verifyUndoPreconditions(client: LinearClient, undo: UndoPlan): Promise<void> // throws UndoConflictError
-export async function executeUndo(client: LinearClient, undo: UndoPlan): Promise<void>
+  | { kind: "updateIssue"; issueId: string; input: IssueUpdateInput }
+  | { kind: "createComment"; issueId: string; body: string }
+  | { kind: "deleteComment"; commentId: string }
+  | {
+      kind: "createRelation";
+      issueId: string;
+      relatedIssueId: string;
+      type: "duplicate";
+    }
+  | { kind: "deleteRelation"; relationId: string };
+export interface Expectation {
+  issueId: string;
+  stateId?: string;
+  snoozedUntilAt?: string | null;
+}
+export interface ActionPlan {
+  kind: "accept" | "decline" | "duplicate" | "snooze" | "unsnooze";
+  issueId: string;
+  identifier: string;
+  summary: string;
+  steps: Step[];
+  removesFromQueue: boolean;
+}
+export interface UndoPlan {
+  steps: Step[];
+  expectation: Expectation;
+}
+export interface ExecutionResult {
+  undo: UndoPlan;
+  warnings: string[];
+}
+export function planAccept(
+  issue,
+  team,
+  states,
+  options?: { stateId?: string; comment?: string }
+): ActionPlan;
+export function planDecline(
+  issue,
+  team,
+  states,
+  options?: { comment?: string }
+): ActionPlan;
+export function planDuplicate(
+  issue,
+  canonical: { id: string; identifier: string }
+): ActionPlan;
+export function planSnooze(issue, until: Date, viewerId: string): ActionPlan;
+export function planUnsnooze(issue): ActionPlan;
+export async function executePlan(
+  client: LinearClient,
+  plan: ActionPlan,
+  before: TriageIssue
+): Promise<ExecutionResult>;
+export async function verifyUndoPreconditions(
+  client: LinearClient,
+  undo: UndoPlan
+): Promise<void>; // throws UndoConflictError
+export async function executeUndo(
+  client: LinearClient,
+  undo: UndoPlan
+): Promise<void>;
 ```
 
 Rules and tests (fake client recording calls and returning canned payloads):
+
 - Accept → one `updateIssue { stateId: accept }`; with comment → comment first, then update; undo = `updateIssue { stateId: triage }` then `deleteComment`; expectation `{ stateId: accept }`.
 - Priority required + priority 0 → `planAccept` throws `Error('MYR requires a priority before leaving triage')`.
 - Decline → `stateId: declineState`; comment optional.
@@ -331,6 +400,6 @@ Executed natively in one session. Where the build departed from the plan:
 
 - **Tasks 1–17 done as planned**, with these changes: files are kebab-case (Ultracite rule); single-word components became `AppIcon` and `UserAvatar`; `useTriageActions` returns `{ planned, completion }` so the issue screen knows at once whether an action was refused; rate-limit headers are not CORS-exposed, so Settings shows no quota; `upgrade-insecure-requests` was dropped from the CSP because it hangs WebKit on an http preview; the PWA head links are static rather than injected by `<NuxtPwaAssets />`.
 - **Task 18 (E2E) is disabled.** Its runs wrote to the live Linear workspace: the production service worker claimed the page and Playwright's route interception stopped seeing requests. Ten of the eleven affected issues were restored by hand; SHS-167 (duplicate of MYR-319, whose GitHub attachment moved to MYR-319) still needs restoring. The suite stays skipped until the two guards in AGENTS.md ("E2E safety") exist. Mutation payloads are covered by unit tests instead.
-- **Follow-up for the owner's triage workflow.** Accept requires a priority and, in a team that uses estimates, an estimate. `planAccept` enforces this with `acceptBlockers` and never targets Triage. The property bar gained an *Accept to* status chip and a due date chip. The status chip is a page-level `v-model` that Accept reads, so it never moves the issue by itself. The due date chip opens `DueDateSheet`, a native date input, and `TriageIssueFields` includes `dueDate`. Tapping Accept on an unready issue makes `useAcceptGuide` open each missing picker in turn, and each picker says why it opened. A right swipe on an unready queue row opens the issue with `?accept=guide`.
+- **Follow-up for the owner's triage workflow.** Accept requires a priority and, in a team that uses estimates, an estimate. `planAccept` enforces this with `acceptBlockers` and never targets Triage. The property bar gained an _Accept to_ status chip and a due date chip. The status chip is a page-level `v-model` that Accept reads, so it never moves the issue by itself. The due date chip opens `DueDateSheet`, a native date input, and `TriageIssueFields` includes `dueDate`. Tapping Accept on an unready issue makes `useAcceptGuide` open each missing picker in turn, and each picker says why it opened. A right swipe on an unready queue row opens the issue with `?accept=guide`.
 - **Checks for the follow-up.** A WebKit run checked the flow against live reads, with a fake key in the browser and every mutation answered locally. Mouse drags under touch emulation drop pointer events in both WebKit and Chromium, so a Chromium run checked the swipe with Chrome DevTools Protocol touch input instead.
 - **Task 19**: visual QA done in WebKit at iPhone 15 size in both colour schemes (queue, issue, all sheets, connect, settings) against a production build under the enforced CSP, with no console errors and no horizontal overflow. Deployment is prepared but not run; see README "Deploying".

@@ -218,7 +218,11 @@
   .content {
     padding: 0 var(--gutter-end) var(--space-4) var(--gutter);
     overflow-y: auto;
-    overscroll-behavior: contain;
+  }
+  @supports (overscroll-behavior: contain) {
+    .content {
+      overscroll-behavior: contain;
+    }
   }
   .footer {
     display: flex;

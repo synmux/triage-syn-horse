@@ -46,6 +46,7 @@ Do not invent command IDs. Prefer writing/editing `.mmd` files when a command is
 - **Login** (`mermaidChart.login`) / **Logout** (`mermaidChart.logout`)
 - **Connect Diagram** (`mermaidChart.connectDiagramToMermaidChart`) — link a local diagram to Mermaid Chart.
 - **Sync Diagram** (`mermaidChart.syncDiagramWithMermaid`) — only for diagrams already connected (frontmatter has `id:`). Example:
+
   ```yaml
   ---
   id: cbd9e9ba-a2cb-47c5-a98e-8c28a753428d

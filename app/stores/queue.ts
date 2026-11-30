@@ -13,12 +13,10 @@ import { collectPages } from "~/lib/linear/pagination";
 import type { IssueUpdateInput, TriageIssue } from "~/lib/linear/types";
 import { createStorage } from "~/lib/storage";
 import type { ActionPlan } from "~/lib/triage/actions";
-import {
-  type ExecutionResult,
-  executePlan,
-  MutationNotConfirmedError,
-} from "~/lib/triage/executor";
-import { countsByTeam, type QueueView, visibleQueue } from "~/lib/triage/queue";
+import type { ExecutionResult } from "~/lib/triage/executor";
+import { executePlan, MutationNotConfirmedError } from "~/lib/triage/executor";
+import type { QueueView } from "~/lib/triage/queue";
+import { countsByTeam, visibleQueue } from "~/lib/triage/queue";
 import { useDetailStore } from "./detail";
 import { useHistoryStore } from "./history";
 import { usePreferencesStore } from "./preferences";
@@ -42,6 +40,7 @@ export const useQueueStore = defineStore("queue", () => {
   const session = useSessionStore();
   const preferences = usePreferencesStore();
   const toasts = useToastStore();
+  const history = useHistoryStore();
 
   const issues = ref<TriageIssue[]>(queueStorage.read() ?? []);
   const loadedAt = ref<Date | null>(null);
@@ -203,7 +202,6 @@ export const useQueueStore = defineStore("queue", () => {
   };
 
   const announce = (plan: ActionPlan, result: ExecutionResult) => {
-    const history = useHistoryStore();
     const entry = history.record(plan, result.undo);
     toasts.push({
       action: { label: "Undo", run: () => history.undo(entry.id) },
@@ -322,6 +320,19 @@ export const useQueueStore = defineStore("queue", () => {
       pending.delete(issueId);
     }
   }
+
+  // Keep the dependency one-way: history owns undo, the queue owns refresh.
+  history.$onAction(({ name, after }) => {
+    if (name === "undo") {
+      after((succeeded) => {
+        if (succeeded) {
+          refresh().catch((failure: unknown) => {
+            toasts.push({ message: describeError(failure), tone: "error" });
+          });
+        }
+      });
+    }
+  });
 
   watch(
     () => session.status,

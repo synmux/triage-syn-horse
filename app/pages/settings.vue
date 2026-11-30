@@ -4,10 +4,8 @@
   import { describeError } from "~/lib/linear/errors";
   import type { QueueOrder } from "~/lib/triage/queue";
   import { useHistoryStore } from "~/stores/history";
-  import {
-    type LeftSwipeAction,
-    usePreferencesStore,
-  } from "~/stores/preferences";
+  import type { LeftSwipeAction } from "~/stores/preferences";
+  import { usePreferencesStore } from "~/stores/preferences";
   import { useQueueStore } from "~/stores/queue";
   import { useSessionStore } from "~/stores/session";
   import { useToastStore } from "~/stores/toasts";

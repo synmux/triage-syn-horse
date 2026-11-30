@@ -1,7 +1,8 @@
 <script lang="ts" setup>
   import { computed } from "vue";
   import { useRoute } from "vue-router";
-  import { type Toast, useToastStore } from "~/stores/toasts";
+  import type { Toast } from "~/stores/toasts";
+  import { useToastStore } from "~/stores/toasts";
 
   const toasts = useToastStore();
   const route = useRoute();

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { type Connection, collectPages } from "~/lib/linear/pagination";
+import type { Connection } from "~/lib/linear/pagination";
+import { collectPages } from "~/lib/linear/pagination";
 
 const page = (
   nodes: number[],

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type EffectScope, effectScope, nextTick, ref } from "vue";
+import type { EffectScope } from "vue";
+import { effectScope, nextTick, ref } from "vue";
 import { useAcceptGuide } from "~/composables/use-accept-guide";
 import type { AcceptBlocker } from "~/lib/triage/actions";
 

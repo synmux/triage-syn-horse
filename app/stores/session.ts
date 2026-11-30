@@ -6,7 +6,8 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { normaliseApiKey } from "~/lib/api-key";
-import { createLinearClient, type LinearClient } from "~/lib/linear/client";
+import type { LinearClient } from "~/lib/linear/client";
+import { createLinearClient } from "~/lib/linear/client";
 import { LinearAuthError } from "~/lib/linear/errors";
 import { ViewerDocument } from "~/lib/linear/generated/graphql";
 import type { Organisation, Viewer } from "~/lib/linear/types";

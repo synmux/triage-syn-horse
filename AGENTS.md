@@ -22,20 +22,20 @@ Context for AI agents working on **triage-syn-horse**, an iPhone-first web app f
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Nuxt dev server |
-| `pnpm verify` | lint + typecheck + unit tests (run before every commit) |
-| `pnpm lint` / `pnpm format` | Ultracite (Biome) check / fix |
-| `pnpm typecheck` | `nuxt typecheck` (vue-tsc) |
-| `pnpm test` | vitest unit tests (`tests/unit`) |
-| `pnpm test:live` | read-only contract tests against the real Linear API (needs `LINEAR_API_KEY`) |
-| `pnpm test:e2e` | Playwright iPhone E2E. **Currently disabled**: see E2E safety below |
-| `pnpm codegen` | regenerate typed GraphQL documents from `graphql/linear.schema.graphql` |
-| `pnpm schema:update` | refresh the vendored Linear SDL |
-| `pnpm generate` | static build to `.output/public` (+ `_headers`) |
-| `pnpm preview` | serve the build with `wrangler dev` on port 8788 |
-| `pnpm deploy` | verify, generate and `wrangler deploy` |
+| Command                     | Purpose                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`                  | Nuxt dev server                                                               |
+| `pnpm verify`               | lint + typecheck + unit tests (run before every commit)                       |
+| `pnpm lint` / `pnpm format` | Ultracite (Biome) check / fix                                                 |
+| `pnpm typecheck`            | `nuxt typecheck` (vue-tsc)                                                    |
+| `pnpm test`                 | vitest unit tests (`tests/unit`)                                              |
+| `pnpm test:live`            | read-only contract tests against the real Linear API (needs `LINEAR_API_KEY`) |
+| `pnpm test:e2e`             | Playwright iPhone E2E. **Currently disabled**: see E2E safety below           |
+| `pnpm codegen`              | regenerate typed GraphQL documents from `graphql/linear.schema.graphql`       |
+| `pnpm schema:update`        | refresh the vendored Linear SDL                                               |
+| `pnpm generate`             | static build to `.output/public` (+ `_headers`)                               |
+| `pnpm preview`              | serve the build with `wrangler dev` on port 8788                              |
+| `pnpm deploy`               | verify, generate and `wrangler deploy`                                        |
 
 ## E2E safety
 

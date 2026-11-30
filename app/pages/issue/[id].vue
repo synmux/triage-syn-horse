@@ -3,10 +3,8 @@
   import { useRoute, useRouter } from "vue-router";
   import { useAcceptGuide } from "~/composables/use-accept-guide";
   import { useKeyboardShortcuts } from "~/composables/use-keyboard-shortcuts";
-  import {
-    type ActionHandle,
-    useTriageActions,
-  } from "~/composables/use-triage-actions";
+  import type { ActionHandle } from "~/composables/use-triage-actions";
+  import { useTriageActions } from "~/composables/use-triage-actions";
   import { normaliseTitle, sourceLabel } from "~/lib/format/text";
   import {
     formatFullDateTime,
@@ -17,7 +15,8 @@
   import type { IssueUpdateInput, TriageIssue } from "~/lib/linear/types";
   import type { PropertyPicker } from "~/lib/picker";
   import { acceptGuideQuery, issuePath } from "~/lib/routes";
-  import { acceptBlockers, type StripAction } from "~/lib/triage/actions";
+  import type { StripAction } from "~/lib/triage/actions";
+  import { acceptBlockers } from "~/lib/triage/actions";
   import { isSnoozed, neighbours, nextAfterRemoval } from "~/lib/triage/queue";
   import { acceptState, acceptTargets } from "~/lib/triage/states";
   import { useDetailStore } from "~/stores/detail";

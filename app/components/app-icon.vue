@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-  import { type IconName, iconPaths } from "~/lib/icons";
+  import type { IconName } from "~/lib/icons";
+  import { iconPaths } from "~/lib/icons";
 
   const {
     label,

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
   import { computed } from "vue";
-  import { clearError, type NuxtError } from "#app";
+  import type { NuxtError } from "#app";
+  import { clearError } from "#app";
 
   const { error: nuxtError } = defineProps<{ error: NuxtError }>();
 

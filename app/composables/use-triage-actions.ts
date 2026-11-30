@@ -5,8 +5,8 @@
  */
 import { describeError } from "~/lib/linear/errors";
 import type { TriageIssue } from "~/lib/linear/types";
+import type { ActionPlan } from "~/lib/triage/actions";
 import {
-  type ActionPlan,
   planAccept,
   planDecline,
   planDuplicate,

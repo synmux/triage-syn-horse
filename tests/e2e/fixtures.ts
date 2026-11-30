@@ -7,7 +7,8 @@
  * note at the top of triage.e2e.ts and "E2E safety" in AGENTS.md before
  * re-enabling this suite.
  */
-import { test as base, expect, type Route } from "@playwright/test";
+import type { Route } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
 
 export const apiKey =
   process.env.LINEAR_API_KEY ?? process.env.__LINEAR_API_KEY;

@@ -21,6 +21,7 @@ import {
   UpdateIssueDocument,
 } from "../linear/generated/graphql";
 import type { TriageIssue } from "../linear/types";
+import { ActionFailedError } from "./action-failed-error";
 import type {
   ActionKind,
   ActionPlan,
@@ -28,6 +29,14 @@ import type {
   PlannedStep,
   UndoStep,
 } from "./actions";
+import { MutationNotConfirmedError } from "./mutation-not-confirmed-error";
+import { UndoConflictError } from "./undo-conflict-error";
+import { UndoFailedError } from "./undo-failed-error";
+
+export { ActionFailedError } from "./action-failed-error";
+export { MutationNotConfirmedError } from "./mutation-not-confirmed-error";
+export { UndoConflictError } from "./undo-conflict-error";
+export { UndoFailedError } from "./undo-failed-error";
 
 export interface UndoPlan {
   /** Undo refuses to run unless the issue still matches this. */
@@ -43,48 +52,6 @@ export interface ExecutionResult {
   undo: UndoPlan;
   /** Things the user should know, even though the action succeeded. */
   warnings: string[];
-}
-
-/** Linear answered but reported `success: false`. */
-export class MutationNotConfirmedError extends Error {
-  override name = "MutationNotConfirmedError";
-
-  constructor() {
-    super("Linear did not confirm the change");
-  }
-}
-
-export class ActionFailedError extends Error {
-  override name = "ActionFailedError";
-  /** True when no partial change was left behind in Linear. */
-  readonly rolledBack: boolean;
-
-  constructor(
-    message: string,
-    options: { cause: unknown; rolledBack: boolean }
-  ) {
-    super(message, { cause: options.cause });
-    this.rolledBack = options.rolledBack;
-  }
-}
-
-/** The issue changed after the action, so undoing could clobber that change. */
-export class UndoConflictError extends Error {
-  override name = "UndoConflictError";
-}
-
-export class UndoFailedError extends Error {
-  override name = "UndoFailedError";
-  /** Undo steps that did complete; a retry resumes after them. */
-  readonly completedSteps: number;
-
-  constructor(
-    message: string,
-    options: { cause: unknown; completedSteps: number }
-  ) {
-    super(message, { cause: options.cause });
-    this.completedSteps = options.completedSteps;
-  }
 }
 
 const notFoundPattern = /not found|could not find/iu;

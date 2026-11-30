@@ -3,8 +3,10 @@
  * every mutation intercepted (see fixtures.ts). Each test asserts the
  * exact mutation the app would have sent.
  */
-import { expect, type Page } from "@playwright/test";
-import { apiKey, type LinearHarness, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { LinearHarness } from "./fixtures";
+import { apiKey, test } from "./fixtures";
 
 // DISABLED. On 2026-09-29 this suite wrote to the live Linear workspace:
 // in the production build the service worker claimed the page and

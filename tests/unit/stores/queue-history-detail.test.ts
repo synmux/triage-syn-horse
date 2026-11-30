@@ -274,6 +274,43 @@ describe("history store", () => {
     });
   });
 
+  it("keeps a successful undo when the queue refresh fails and shows the error", async () => {
+    const { entry, queue } = await acceptAndGetEntry(() => ({
+      issue: {
+        id: "issue-2",
+        identifier: "MYR-2",
+        snoozedUntilAt: null,
+        state: { id: "myr-backlog", name: "Backlog", type: "backlog" },
+      },
+    }));
+    stubLinearFetch({
+      TriageQueue: () => Promise.reject(new TypeError("Load failed")),
+      UpdateIssue: (variables: { input: object }) =>
+        updated(second, variables.input),
+      IssueState: () => ({
+        issue: {
+          id: "issue-2",
+          identifier: "MYR-2",
+          snoozedUntilAt: null,
+          state: { id: "myr-backlog", name: "Backlog", type: "backlog" },
+        },
+      }),
+    });
+
+    await expect(useHistoryStore().undo(entry.id)).resolves.toBe(true);
+
+    await vi.waitFor(() => {
+      expect(useToastStore().items.at(-1)).toMatchObject({
+        message: "Couldn't reach Linear. Check your connection and try again.",
+        tone: "error",
+      });
+    });
+    expect(queue.error).toBe(
+      "Couldn't reach Linear. Check your connection and try again."
+    );
+    expect(useHistoryStore().entries[0]?.status).toBe("undone");
+  });
+
   it("will not undo the same entry twice", async () => {
     const { entry } = await acceptAndGetEntry(() => ({
       issue: {

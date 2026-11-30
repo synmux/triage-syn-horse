@@ -2,7 +2,8 @@
   import { useRouter } from "vue-router";
   import { formatFullDateTime, relativeAge } from "~/lib/format/time";
   import { issuePath } from "~/lib/routes";
-  import { type HistoryEntry, useHistoryStore } from "~/stores/history";
+  import type { HistoryEntry } from "~/stores/history";
+  import { useHistoryStore } from "~/stores/history";
   import { useQueueStore } from "~/stores/queue";
 
   const history = useHistoryStore();

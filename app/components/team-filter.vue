@@ -57,7 +57,11 @@
     gap: var(--space-2);
     padding: var(--space-1) var(--gutter-end) var(--space-3) var(--gutter);
     overflow-x: auto;
-    overscroll-behavior-x: contain;
+  }
+  @supports (overscroll-behavior-x: contain) {
+    .filters {
+      overscroll-behavior-x: contain;
+    }
   }
   @supports (scrollbar-width: none) {
     .filters {
