@@ -43,20 +43,20 @@
     "@playwright/test": "^1.65.2",
     "@types/jsdom": "^30.0.0",
     "@types/markdown-it": "^14.2.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vite-pwa/nuxt": "^2.0.5",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "graphql": "^17.1.0",
     "happy-dom": "^21.0.4",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.1.0",
     "typescript": "~6.0.3",
     "ultracite": "^8.3.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.1",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.172.1"
   },
   "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
   "engines": {
