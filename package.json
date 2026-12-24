@@ -26,19 +26,19 @@
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
-    "@pinia/nuxt": "^1.0.3",
+    "@pinia/nuxt": "^1.0.4",
     "dompurify": "^3.5.1",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "nuxt": "^4.7.1",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "vue": "^3.5.47",
-    "vue-router": "^5.7.1"
+    "vue-router": "^5.7.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.1",
-    "@graphql-typed-document-node/core": "^3.2.0",
+    "@graphql-typed-document-node/core": "^3.3.0",
     "@nuxt/test-utils": "^4.5.0",
     "@playwright/test": "^1.66.0",
     "@types/jsdom": "^30.0.0",
@@ -55,8 +55,8 @@
     "ultracite": "^8.3.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.1",
-    "wrangler": "^4.173.1"
+    "vue-tsc": "^3.4.3",
+    "wrangler": "^4.175.0"
   },
   "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
   "engines": {
