@@ -28,14 +28,14 @@
   "dependencies": {
     "@pinia/nuxt": "^1.0.4",
     "dompurify": "^3.5.2",
-    "markdown-it": "^15.2.0",
+    "markdown-it": "^15.2.1",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.1",
     "vue": "^3.5.48",
-    "vue-router": "^5.7.6"
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.1",
     "@graphql-typed-document-node/core": "^3.3.0",
@@ -52,11 +52,11 @@
     "happy-dom": "^21.0.4",
     "jsdom": "^31.3.0",
     "typescript": "~6.0.3",
-    "ultracite": "^8.4.0",
+    "ultracite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.4",
-    "wrangler": "^4.176.1"
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
   "engines": {
